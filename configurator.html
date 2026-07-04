@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Build Your Cake — {{brand}}</title>
+<meta name="description" content="A cinematic 3D cake configurator — design your cake like a luxury product, in real time."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&family=Pacifico&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body class="cfg-body">
+
+<!-- centered cinematic stage (left of the panel) -->
+<div id="preview" class="cfg-stage stage-3d">
+  <div class="stage-loader" id="loader"><span></span>Rendering your cake…</div>
+  <div class="stage-caption" id="caption"></div>
+  <div class="stage-hint" id="hint">⟲ Drag to rotate · scroll to zoom</div>
+</div>
+
+<!-- floating decorate toolbar -->
+<div class="design-bar" id="designBar">
+  <span class="design-label">Top</span>
+  <button class="tool" id="tool-paint" title="Paint on the cake">🖌</button>
+  <button class="tool" id="tool-erase" title="Eraser">🩹</button>
+  <input type="color" id="tool-color" value="#d2436a" title="Brush colour"/>
+  <input type="range" id="tool-size" min="6" max="80" value="30" title="Brush size"/>
+  <label class="tool" id="tool-upload" title="Add a photo (or drag &amp; drop one onto the cake)">🖼<input type="file" accept="image/*" id="tool-file" hidden/></label>
+  <button class="tool" id="tool-clear" title="Clear the design">✕</button>
+</div>
+
+<!-- right configuration panel (Porsche-style) -->
+<aside class="cfg-panel">
+  <div class="panel-head">
+    <a class="brand cfg-brand" href="index.html"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></a>
+    <div class="cfg-readout">
+      <div class="price" id="price">$0</div>
+      <div class="prep" id="prep">Ready in ~24 hrs</div>
+    </div>
+  </div>
+
+  <section id="options" aria-label="Cake options"></section>
+
+  <div class="panel-foot">
+    <div class="foot-mini">
+      <button class="icon-btn" id="save">Save</button>
+      <button class="icon-btn" id="share">Share</button>
+      <button class="icon-btn" id="wishlist">♡</button>
+      <button class="icon-btn" id="ai">✦ AI</button>
+      <button class="icon-btn" id="reset">Reset</button>
+    </div>
+    <button class="btn btn-gold" id="order">Place order</button>
+  </div>
+</aside>
+
+<script type="module" src="assets/js/main.js"></script>
+<script type="module">
+  import { setPreviewRenderer, initConfigurator, setDecoTools, setPipeTools } from "./assets/js/configurator.js";
+  const stage = document.getElementById("preview");
+  const caption = document.getElementById("caption");
+  const loader = document.getElementById("loader");
+  const hint = document.getElementById("hint");
+
+  function captionFor(s) {
+    // the message now renders on the cake itself (sign / plaque), so no floating echo
+    caption.style.opacity = 0;
+  }
+
+  try {
+    const { Cake3D } = await import("./assets/js/cake3d.js");
+    const cake = new Cake3D(stage, { interactive: true });
+    setPreviewRenderer((s) => { cake.update(s); captionFor(s); });
+    setDecoTools({
+      pick: (type) => { cake.enablePlace(type); hint.textContent = type ? "👆 Tap the cake to place · tap a piece to remove" : "⟲ Drag to rotate · scroll to zoom"; hint.classList.remove("fade"); },
+      clear: () => cake.clearPlaced(),
+    });
+    setPipeTools({
+      pick: (tip, color) => { cake.enablePiping(tip, color); hint.textContent = tip ? "👆 Drag along the cake to pipe cream" : "⟲ Drag to rotate · scroll to zoom"; hint.classList.remove("fade"); },
+      clear: () => cake.clearPiping(),
+    });
+    loader.style.display = "none";
+    setTimeout(() => hint.classList.add("fade"), 4500);
+
+    const $ = (id) => document.getElementById(id);
+    let painting = false;
+    const setPaint = (on) => { painting = on; cake.enablePaint(on); $("tool-paint").classList.toggle("on", on);
+      hint.textContent = on ? "🖌 Drag on the cake to paint" : "⟲ Drag to rotate · scroll to zoom"; hint.classList.remove("fade"); };
+    $("tool-paint").onclick = () => setPaint(!painting);
+    $("tool-erase").onclick = () => { const on = !$("tool-erase").classList.contains("on"); $("tool-erase").classList.toggle("on", on); cake.setBrush({ erase: on }); if (on && !painting) setPaint(true); };
+    $("tool-color").oninput = (e) => { cake.setBrush({ color: e.target.value, erase: false }); $("tool-erase").classList.remove("on"); if (!painting) setPaint(true); };
+    $("tool-size").oninput = (e) => cake.setBrush({ size: +e.target.value });
+    $("tool-file").onchange = (e) => { if (e.target.files[0]) cake.addImageFile(e.target.files[0]); e.target.value = ""; };
+    $("tool-clear").onclick = () => cake.clearDesign();
+    ["dragover", "dragenter"].forEach((ev) => stage.addEventListener(ev, (e) => { e.preventDefault(); stage.classList.add("drag"); }));
+    ["dragleave", "drop"].forEach((ev) => stage.addEventListener(ev, (e) => { e.preventDefault(); stage.classList.remove("drag"); }));
+    stage.addEventListener("drop", (e) => { const f = [...(e.dataTransfer?.files || [])].find((x) => x.type.startsWith("image/")); if (f) cake.addImageFile(f); });
+  } catch (err) {
+    console.warn("3D unavailable, using SVG preview:", err);
+    const { renderCake } = await import("./assets/js/cake-preview.js");
+    stage.classList.remove("stage-3d");
+    const bar = document.getElementById("designBar"); if (bar) bar.style.display = "none";
+    setPreviewRenderer((s) => { stage.innerHTML = renderCake(s); });
+  }
+
+  initConfigurator();
+</script>
+</body>
+</html>

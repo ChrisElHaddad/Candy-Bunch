@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Owner Dashboard — {{brand}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+
+<header class="nav scrolled">
+  <a class="brand" href="index.html"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></a>
+  <nav class="nav-links">
+    <a href="index.html">Storefront</a>
+    <a href="ai.html">AI Designer</a>
+  </nav>
+</header>
+
+<main class="admin">
+  <div class="admin-grid">
+    <aside class="admin-side">
+      <p class="eyebrow" style="margin-bottom:14px">Atelier</p>
+      <a class="active" href="#overview">Overview</a>
+      <a href="#orders">Orders</a>
+      <a href="#catalog">Catalog &amp; pricing</a>
+      <a href="#inventory">Inventory</a>
+      <a href="#designs">Customer designs</a>
+    </aside>
+
+    <div class="admin-main">
+      <div class="section-head" style="text-align:left;margin-bottom:24px">
+        <span class="eyebrow">Owner dashboard</span>
+        <h2 style="margin:.2em 0">Good day, <span data-brand="name">Candy Bunch</span>.</h2>
+        <p class="muted">A live view of your atelier. Customer orders appear here instantly.</p>
+      </div>
+
+      <div class="stat-grid" id="stats"></div>
+
+      <div class="card" id="orders">
+        <h3>Recent orders</h3>
+        <div style="overflow-x:auto"><table id="orders-table">
+          <thead><tr><th>Order</th><th>Design</th><th>Value</th><th>Lead time</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="muted" id="orders-empty" style="display:none;padding:14px 4px">No orders yet — customer orders will appear here.</p>
+      </div>
+
+      <div class="card" id="catalog">
+        <h3>Catalog &amp; pricing</h3>
+        <p class="muted" style="margin-bottom:14px">Every option a customer can choose, with its add-on price. Edit a value to preview a new price (saved locally).</p>
+        <div style="overflow-x:auto"><table id="catalog-table">
+          <thead><tr><th>Group</th><th>Option</th><th>Add-on price</th><th>+ Prep (hrs)</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+
+      <div class="card" id="inventory">
+        <h3>Inventory</h3>
+        <table><tbody id="inv-body"></tbody></table>
+      </div>
+
+      <div class="card" id="designs">
+        <h3>Customer designs &amp; wishlists</h3>
+        <div class="gallery-grid" id="designs-grid" style="grid-template-columns:repeat(4,1fr)"></div>
+        <p class="muted" id="designs-empty" style="display:none">Saved designs and wishlist items will appear here.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script type="module" src="assets/js/main.js"></script>
+<script type="module">
+import { BRAND, CATALOG } from "./assets/js/config.js";
+import { renderCake } from "./assets/js/cake-preview.js";
+import { quote } from "./assets/js/configurator.js";
+
+const $ = (s) => document.querySelector(s);
+const cur = BRAND.currency;
+const get = (k) => JSON.parse(localStorage.getItem(k) || "[]");
+
+/* ---- seed a couple of demo orders the first time, so the dashboard isn't empty ---- */
+if (!localStorage.getItem("cb_orders")) {
+  const demo = [
+    { id:"CB104238", state:{shape:"round",tiers:3,size:"l",sponge:"vanilla",filling:"berry",frosting:"fondant",frostingColor:"blush",drip:"gold",decorations:["flowers","pearls","goldleaf"],topper:"gold",candles:0,delivery:"white",packaging:"luxe",message:"Forever"}, status:"new" },
+    { id:"CB104201", state:{shape:"heart",tiers:1,size:"s",sponge:"redvelvet",filling:"berry",frosting:"buttercream",frostingColor:"blush",drip:"ruby",decorations:["flowers","goldleaf"],topper:"gold",candles:0,delivery:"standard",packaging:"standard",message:"Always"}, status:"done" },
+    { id:"CB104177", state:{shape:"square",tiers:1,size:"m",sponge:"chocolate",filling:"salted",frosting:"buttercream",frostingColor:"char",drip:"gold",decorations:["goldleaf","chocolates"],topper:"acrylic",candles:6,delivery:"pickup",packaging:"standard",message:"Happy Birthday"}, status:"new" },
+  ].map((o) => ({ ...o, quote: quote(o.state), at: Date.now() }));
+  localStorage.setItem("cb_orders", JSON.stringify(demo));
+}
+
+/* ---- stats ---- */
+function renderStats() {
+  const orders = get("cb_orders");
+  const revenue = orders.reduce((a, o) => a + (o.quote?.total || 0), 0);
+  const open = orders.filter((o) => o.status !== "done").length;
+  const avg = orders.length ? Math.round(revenue / orders.length) : 0;
+  const stats = [
+    { v: orders.length, l: "Orders" },
+    { v: `${cur}${revenue}`, l: "Revenue" },
+    { v: open, l: "In production" },
+    { v: `${cur}${avg}`, l: "Avg. basket" },
+  ];
+  $("#stats").innerHTML = stats.map((s) => `<div class="stat"><div class="v">${s.v}</div><div class="l">${s.l}</div></div>`).join("");
+}
+
+/* ---- orders ---- */
+const fmtList = (st) => `${st.tiers}-tier ${st.shape} · ${st.frostingColor}`;
+function renderOrders() {
+  const orders = get("cb_orders");
+  const tb = $("#orders-table tbody");
+  $("#orders-empty").style.display = orders.length ? "none" : "block";
+  tb.innerHTML = orders.map((o) => `
+    <tr>
+      <td><b>${o.id}</b></td>
+      <td>${fmtList(o.state)}${o.state.message ? ` · "${o.state.message}"` : ""}</td>
+      <td>${cur}${o.quote?.total ?? "—"}</td>
+      <td>${Math.ceil((o.quote?.prep || 24) / 24)}d</td>
+      <td><span class="badge ${o.status === "done" ? "done" : ""}">${o.status === "done" ? "Completed" : "New"}</span></td>
+      <td><button class="icon-btn" data-toggle="${o.id}">${o.status === "done" ? "Reopen" : "Mark done"}</button></td>
+    </tr>`).join("");
+  tb.querySelectorAll("[data-toggle]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const list = get("cb_orders").map((o) => o.id === b.dataset.toggle ? { ...o, status: o.status === "done" ? "new" : "done" } : o);
+      localStorage.setItem("cb_orders", JSON.stringify(list));
+      renderStats(); renderOrders();
+    }));
+}
+
+/* ---- catalog / pricing (editable, persisted) ---- */
+function renderCatalog() {
+  const groups = { shapes:"Shape", sponges:"Sponge", fillings:"Filling", frostings:"Frosting", drips:"Drip", decorations:"Decoration", toppers:"Topper", packaging:"Packaging", delivery:"Delivery" };
+  const overrides = JSON.parse(localStorage.getItem("cb_price_overrides") || "{}");
+  let rows = "";
+  for (const [key, label] of Object.entries(groups)) {
+    (CATALOG[key] || []).forEach((o) => {
+      const k = `${key}.${o.id}`;
+      const price = overrides[k] ?? o.price ?? 0;
+      rows += `<tr>
+        <td class="muted">${label}</td>
+        <td>${o.label}</td>
+        <td>${cur}<input class="price-edit" data-k="${k}" value="${price}" style="width:64px;border:1px solid var(--c-line);border-radius:8px;padding:.4em;font-family:var(--font-body)"/></td>
+        <td class="muted">${o.prep ?? 0}</td>
+      </tr>`;
+    });
+  }
+  $("#catalog-table tbody").innerHTML = rows;
+  $("#catalog-table").addEventListener("input", (e) => {
+    if (!e.target.classList.contains("price-edit")) return;
+    const ov = JSON.parse(localStorage.getItem("cb_price_overrides") || "{}");
+    ov[e.target.dataset.k] = Number(e.target.value) || 0;
+    localStorage.setItem("cb_price_overrides", JSON.stringify(ov));
+  });
+}
+
+/* ---- inventory (illustrative) ---- */
+function renderInventory() {
+  const inv = [
+    { n: "Madagascar vanilla", pct: 82 }, { n: "Belgian chocolate", pct: 64 },
+    { n: "Edible gold leaf", pct: 28 }, { n: "Fresh flowers", pct: 47 },
+    { n: "Macaron shells", pct: 91 }, { n: "Sugar pearls", pct: 73 },
+  ];
+  $("#inv-body").innerHTML = inv.map((i) => `
+    <tr><td style="width:30%">${i.n}</td>
+      <td><div class="bar"><i style="width:${i.pct}%"></i></div></td>
+      <td style="width:60px" class="${i.pct < 35 ? "" : "muted"}">${i.pct < 35 ? "<span class='badge'>Low</span>" : i.pct + "%"}</td>
+    </tr>`).join("");
+}
+
+/* ---- customer designs ---- */
+function renderDesigns() {
+  const items = [...get("cb_saved"), ...get("cb_wishlist"), ...get("cb_orders")].slice(0, 8);
+  $("#designs-empty").style.display = items.length ? "none" : "block";
+  $("#designs-grid").innerHTML = items.map((it) => `
+    <div class="g-card"><div class="g-art">${renderCake(it.state)}</div>
+      <div class="g-meta"><span>${(it.state.message || fmtList(it.state)).slice(0,18)}</span>
+      <span class="g-cta">${it.quote ? cur + it.quote.total : "♡"}</span></div></div>`).join("");
+}
+
+renderStats(); renderOrders(); renderCatalog(); renderInventory(); renderDesigns();
+
+/* simple side-nav active state */
+document.querySelectorAll(".admin-side a").forEach((a) =>
+  a.addEventListener("click", () => {
+    document.querySelectorAll(".admin-side a").forEach((x) => x.classList.remove("active"));
+    a.classList.add("active");
+  }));
+</script>
+</body>
+</html>

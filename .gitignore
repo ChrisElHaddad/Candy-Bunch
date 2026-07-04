@@ -1,0 +1,14 @@
+# Local Claude Code settings
+.claude/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+
+# Node (not used for build, but just in case)
+node_modules/

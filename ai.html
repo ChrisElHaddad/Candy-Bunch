@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Cake Designer — {{brand}}</title>
+<meta name="description" content="Describe your dream cake in a sentence and The Candy Bunch AI designs it in 3D — colours, shape, flavour, decorations and message, instantly."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&family=Pacifico&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+  .ai-prompt{position:relative}
+  .ai-prompt textarea{width:100%;min-height:88px;resize:vertical;border:2px solid var(--c-line);border-radius:18px;
+    padding:1.1em 1.2em;font-family:var(--font-body);font-size:1.05rem;background:#fff;color:var(--c-ink)}
+  .ai-prompt textarea:focus{outline:0;border-color:var(--c-gold)}
+  .ai-prompt .go-row{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:.9rem}
+  .ai-examples{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+  .chip-ex{border:1.5px solid var(--c-line);background:#fff;border-radius:999px;padding:.5em 1em;font-family:var(--font-body);
+    font-size:.85rem;color:var(--c-ink-soft);cursor:pointer;transition:.2s}
+  .chip-ex:hover{border-color:var(--c-gold);color:var(--c-gold)}
+  .ai-stage{display:grid;grid-template-columns:1.4fr .7fr;gap:1.4rem;margin-top:1.6rem;align-items:stretch}
+  @media(max-width:900px){.ai-stage{grid-template-columns:1fr}}
+  .ai-preview{position:relative;min-height:660px;border-radius:26px;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 10%,#fff,#ffe9f4);border:2px solid var(--c-line)}
+  @media(max-width:900px){.ai-preview{min-height:78vh}}
+  .ai-preview canvas{width:100%!important;height:100%!important}
+  /* contain = show the WHOLE cake, never cropped */
+  .ai-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s}
+  .ai-img.show{opacity:1}
+  .ai-3d{position:absolute;inset:0}
+  .ai-tabs{position:absolute;top:12px;left:12px;z-index:6;display:flex;gap:.35rem;background:rgba(255,255,255,.8);
+    backdrop-filter:blur(8px);padding:.3rem;border-radius:999px;box-shadow:0 6px 18px -8px rgba(255,63,147,.4)}
+  .ai-tab{border:0;background:transparent;border-radius:999px;padding:.42em .95em;font-family:var(--font-body);
+    font-size:.78rem;font-weight:600;color:var(--c-ink-soft);cursor:pointer;transition:.2s}
+  .ai-tab.is-on{background:var(--c-gold);color:#fff}
+  .ai-styles{display:flex;gap:.4rem;flex-wrap:wrap}
+  .ai-style{border:1.5px solid var(--c-line);background:#fff;border-radius:999px;padding:.4em .85em;font-family:var(--font-body);
+    font-size:.82rem;font-weight:500;color:var(--c-ink-soft);cursor:pointer;transition:.2s}
+  .ai-style.is-on{background:var(--c-ink);color:#fff;border-color:var(--c-ink)}
+  .ai-toolbar{position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:.35rem}
+  .ai-toolbar button{width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);
+    font-size:1.1rem;color:var(--c-ink);cursor:pointer;box-shadow:0 6px 18px -8px rgba(255,63,147,.4)}
+  .ai-toolbar button:hover{background:var(--c-gold);color:#fff}
+  .ai-lightbox{position:fixed;inset:0;z-index:1000;background:rgba(30,15,32,.9);display:grid;place-items:center;padding:24px}
+  .ai-lightbox[hidden]{display:none}
+  .ai-lightbox img{max-width:min(96vw,760px);max-height:92vh;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  #ai-lightbox-close{position:absolute;top:20px;right:24px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;
+    font-size:1.2rem;cursor:pointer;color:var(--c-ink)}
+  .ai-hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:.66rem;letter-spacing:.06em;
+    color:var(--c-ink-soft);opacity:.8;z-index:5;pointer-events:none}
+  .ai-loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--c-ink-soft);z-index:4;
+    background:radial-gradient(120% 90% at 50% 10%,#fff,#ffe9f4)}
+  .ai-read{display:flex;flex-direction:column}
+  .ai-read h3{font-family:var(--font-display);margin:0 0 .3em;color:var(--c-ink)}
+  .ai-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+  .ai-chip{background:linear-gradient(135deg,#fff0f7,#ffe7f2);border:1.5px solid var(--c-line);border-radius:12px;
+    padding:.45em .8em;font-size:.85rem;color:var(--c-ink);font-weight:500}
+  .ai-price{font-family:var(--font-display);font-weight:600;color:var(--c-gold);font-size:1.15rem;margin:.4em 0 1rem}
+  .ai-actions{display:flex;flex-direction:column;gap:.7rem;margin-top:auto}
+  .ai-actions .btn{width:100%;justify-content:center}
+</style>
+</head>
+<body>
+
+<header class="nav scrolled">
+  <a class="brand" href="index.html"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></a>
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="menu.html">Menu</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact</a>
+    <a class="btn btn-gold nav-cta" href="ai.html">Design with AI</a>
+  </nav>
+</header>
+
+<section class="subhero" style="padding-bottom:0">
+  <div class="wrap" data-reveal>
+    <span class="eyebrow chip" style="display:inline-flex;gap:.5em;background:#fff;border:1.5px solid var(--c-line);border-radius:999px;padding:.5em 1em">✦ AI Cake Designer</span>
+    <h1>Describe it. We'll <em>design</em> it.</h1>
+    <p>Tell us your dream cake in a sentence — colour, shape, flavour, decorations, message — and watch it appear in 3D, instantly.</p>
+  </div>
+</section>
+
+<section style="padding-top:40px">
+  <div class="wrap">
+    <div class="ai-prompt card-soft">
+      <textarea id="ai-input" placeholder="e.g. A 3-tier blush and gold wedding cake with sugar flowers, a gold drip, and 'Forever' on top"></textarea>
+      <div class="go-row">
+        <button class="btn btn-gold" id="ai-go">✦ Design my cake</button>
+        <span class="muted" style="font-size:.82rem">Vibe:</span>
+        <div class="ai-styles" id="ai-styles"></div>
+      </div>
+      <div class="go-row" style="margin-top:.6rem"><span class="muted" style="font-size:.82rem">…or tap an idea:</span></div>
+      <div class="ai-examples" id="ai-examples"></div>
+    </div>
+
+    <div class="ai-stage">
+      <div class="ai-preview" id="ai-preview">
+        <div class="ai-toolbar">
+          <button id="ai-full" title="View full size">⤢</button>
+          <button id="ai-dl" title="Download image">⤓</button>
+        </div>
+        <img id="ai-img" class="ai-img" alt="AI cake concept"/>
+        <div class="ai-loading" id="ai-loading">Designing your cake…<br/><small style="opacity:.7">the AI is painting — a few seconds ✨</small></div>
+        <div class="ai-hint">Your concept — order it and we'll hand-make it ✨</div>
+      </div>
+      <div class="ai-read card-soft">
+        <h3>Your cake ✨</h3>
+        <p id="ai-summary" class="muted">Describe a cake above and I'll design it here.</p>
+        <div class="ai-chips" id="ai-chips"></div>
+        <p class="ai-price" id="ai-price"></p>
+        <div class="ai-actions">
+          <button class="btn btn-gold" id="ai-order">Order this cake →</button>
+          <div style="display:flex;gap:.5rem">
+            <button class="btn btn-ghost" id="ai-regen" style="flex:1">↻ New</button>
+            <button class="btn btn-ghost" id="ai-hd" style="flex:1" title="Higher quality (slower)">✨ HD</button>
+            <button class="btn btn-ghost" id="ai-surprise" style="flex:1">🎲</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="band" data-reveal>
+    <span class="eyebrow" style="color:var(--c-gold-soft)">Love what you see?</span>
+    <h2>Design it, then order it.</h2>
+    <p>Bring us your AI concept and we'll hand-make it for real — get in touch to book.</p>
+    <a class="btn btn-gold" href="contact.html">Get in touch</a>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div><div class="brand" style="margin-bottom:10px"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></div><p class="muted" data-brand="tagline"></p></div>
+    <div><p><span class="muted">Find us</span><br/><span data-brand="city"></span></p></div>
+    <div><p><span class="muted">Say hi</span><br/><span data-brand="phone"></span><br/><span data-brand="email"></span><br/><span data-brand="instagram"></span></p></div>
+    <div><p><span class="muted">Explore</span><br/><a href="gallery.html">Gallery</a><br/><a href="menu.html">Menu</a><br/><a href="contact.html">Contact</a></p></div>
+  </div>
+  <div class="wrap" style="margin-top:30px;font-size:.78rem;opacity:.7">© 2026 <span data-brand="name"></span> · Made with love in Lebanon 🇱🇧</div>
+</footer>
+
+<div class="ai-lightbox" id="ai-lightbox" hidden><button id="ai-lightbox-close" aria-label="Close">✕</button><img id="ai-lightbox-img" alt="Full-size cake concept"/></div>
+
+<script type="module" src="assets/js/main.js"></script>
+<script type="module" src="assets/js/fx.js"></script>
+<script type="module">
+  import { describeToState, buildImagePrompt, STYLE_PRESETS } from "./assets/js/ai-cake.js?v=10";
+  import { quote } from "./assets/js/configurator.js";
+  const $ = (s) => document.querySelector(s);
+  const EXAMPLES = [
+    "Transformers Bumblebee sculpted cake for a boy's birthday",
+    "Kids first birthday cake with a red racing car on top and a checkered base",
+    "Football cake with a soccer ball and a green pitch",
+    "Elegant 3-tier white wedding cake with gold accents",
+    "Hot pink princess castle cake with a crown",
+    "Elegant white and gold Holy Communion cake with a cross",
+    "Chocolate drip cake with strawberries and macarons",
+    "Ivory cake hand-painted with blue wildflowers and little birds",
+  ];
+  $("#ai-examples").innerHTML = EXAMPLES.map((e) => `<button class="chip-ex">${e}</button>`).join("");
+
+  let curState = null, curPrompt = "", curImgUrl = "", currentStyle = "signature", curText = "";
+
+  // vibe presets
+  $("#ai-styles").innerHTML = STYLE_PRESETS.map((s, i) => `<button class="ai-style ${i === 0 ? "is-on" : ""}" data-style="${s.id}">${s.label}</button>`).join("");
+  $("#ai-styles").addEventListener("click", (e) => {
+    const b = e.target.closest(".ai-style"); if (!b) return;
+    currentStyle = b.dataset.style;
+    document.querySelectorAll(".ai-style").forEach((x) => x.classList.toggle("is-on", x === b));
+    const v = $("#ai-input").value.trim(); if (v) generate(v);
+  });
+
+  let imgTimer = null, curModel = "turbo";
+  const imgCache = new Map();   // prompt -> generated url, so repeats are free + instant
+  function loadImage(prompt, model = "turbo", attempt = 0, fresh = false) {
+    curPrompt = prompt; curModel = model; clearTimeout(imgTimer);
+    const img = $("#ai-img"), loading = $("#ai-loading");
+    const key = model + "|" + prompt;
+    // reuse a previously-generated image for the same request (no new API call)
+    if (!fresh && attempt === 0 && imgCache.has(key)) {
+      const cached = imgCache.get(key); curImgUrl = cached; let d = false;
+      img.classList.remove("show"); loading.style.display = "grid"; loading.innerHTML = "Loading your cake…";
+      img.onload = () => { d = true; img.classList.add("show"); loading.style.display = "none"; };
+      img.onerror = () => { if (!d) { imgCache.delete(key); loadImage(prompt, model, 0, true); } };
+      img.src = cached; return;
+    }
+    const seed = Math.floor(Math.random() * 1e6);
+    const use = attempt >= 2 ? "turbo" : model;    // last resorts use the reliable fast model
+    const w = use === "flux" ? 896 : 768, h = use === "flux" ? 1120 : 960;
+    const tok = (window.localStorage && localStorage.getItem("cb_ai_token")) || "";   // optional API token removes rate limits
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&model=${use}&nologo=true&referrer=thecandybunch${tok ? "&token=" + tok : ""}&seed=${seed}`;
+    curImgUrl = url;
+    let done = false;
+    img.classList.remove("show"); loading.style.display = "grid";
+    loading.innerHTML = attempt > 0
+      ? `Still painting…<br/><small style='opacity:.7'>the free AI service is busy — retry ${attempt}/3</small>`
+      : use === "flux"
+        ? "Painting in HD…<br/><small style='opacity:.7'>the HD model can take ~30–45s ✨</small>"
+        : "Designing your cake…<br/><small style='opacity:.7'>a few seconds ✨</small>";
+    const backoff = [2500, 6000, 12000];
+    const fail = () => {
+      if (done) return; done = true; clearTimeout(imgTimer);
+      if (attempt < 3) { setTimeout(() => loadImage(prompt, model, attempt + 1, true), backoff[attempt] || 3000); }
+      else {
+        loading.innerHTML = `The free AI service is busy right now 😅<br/>
+          <button class="btn btn-ghost" id="ai-retry" style="margin-top:.9rem">↻ Try again</button>
+          <small style='opacity:.7;margin-top:.7rem;display:block'>heavy free-tier use resets after a while — each visitor has their own quota</small>`;
+        $("#ai-retry")?.addEventListener("click", () => loadImage(prompt, "turbo", 0, true));
+      }
+    };
+    img.onload = () => { done = true; clearTimeout(imgTimer); img.classList.add("show"); loading.style.display = "none"; imgCache.set(key, url); };
+    img.onerror = fail;
+    imgTimer = setTimeout(fail, use === "flux" ? 85000 : 35000);
+    img.src = url;
+  }
+
+  function generate(text) {
+    curText = text;
+    const { state, chips, summary } = describeToState(text);
+    curState = state;
+    $("#ai-summary").textContent = summary;
+    $("#ai-chips").innerHTML = chips.map((c) => `<span class="ai-chip">${c.icon} ${c.label}</span>`).join("");
+    const q = quote(state);
+    $("#ai-price").textContent = `Estimated from ${"$"}${q.total} · final quote on order`;
+    loadImage(buildImagePrompt(text, state, currentStyle));
+  }
+
+  const go = () => { const v = $("#ai-input").value.trim(); if (v) generate(v); };
+  $("#ai-go").addEventListener("click", go);
+  $("#ai-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) go(); });
+  $("#ai-examples").addEventListener("click", (e) => { const b = e.target.closest(".chip-ex"); if (!b) return; $("#ai-input").value = b.textContent; go(); });
+  $("#ai-surprise").addEventListener("click", () => { const e = EXAMPLES[Math.floor(Math.random() * EXAMPLES.length)]; $("#ai-input").value = e; go(); });
+  $("#ai-regen").addEventListener("click", () => { if (curPrompt) loadImage(curPrompt, curModel, 0, true); });
+  $("#ai-hd").addEventListener("click", () => { if (curPrompt) loadImage(curPrompt, "flux", 0, true); });
+  $("#ai-order").addEventListener("click", () => {
+    localStorage.setItem("cb_ai_order", JSON.stringify({ desc: curText || $("#ai-input").value.trim(), img: curImgUrl }));
+    location.href = "contact.html";
+  });
+
+  // download + full-screen
+  $("#ai-dl").addEventListener("click", async () => {
+    if (!curImgUrl) return;
+    try { const r = await fetch(curImgUrl); const bl = await r.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = "candy-bunch-cake.jpg"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href); }
+    catch { window.open(curImgUrl, "_blank"); }
+  });
+  $("#ai-full").addEventListener("click", () => { if (!curImgUrl) return; $("#ai-lightbox-img").src = curImgUrl; $("#ai-lightbox").hidden = false; });
+  $("#ai-lightbox").addEventListener("click", (e) => { if (e.target.id === "ai-lightbox" || e.target.id === "ai-lightbox-close") $("#ai-lightbox").hidden = true; });
+
+  // no auto-generate on load (saves free-tier requests) — friendly placeholder instead
+  $("#ai-input").value = EXAMPLES[0];
+  $("#ai-loading").innerHTML = "✦ Your cake will appear here<br/><small style='opacity:.7'>type a description and tap “Design my cake”, or pick an idea below</small>";
+</script>
+</body>
+</html>

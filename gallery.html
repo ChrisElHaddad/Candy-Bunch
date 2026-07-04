@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Gallery — {{brand}}</title>
+<meta name="description" content="A gallery of The Candy Bunch cakes for every occasion — birthdays, weddings, baby showers and more. Tap any design to make it your own."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&family=Pacifico&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+
+<header class="nav scrolled">
+  <a class="brand" href="index.html"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></a>
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="menu.html">Menu</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact</a>
+    <a class="btn btn-gold nav-cta" href="ai.html">Design with AI</a>
+  </nav>
+</header>
+
+<section class="subhero">
+  <div class="wrap" data-reveal>
+    <span class="eyebrow chip" style="display:inline-flex;gap:.5em;background:#fff;border:1.5px solid var(--c-line);border-radius:999px;padding:.5em 1em">📸 Our work</span>
+    <h1>A little <em>sweetness</em> for every occasion.</h1>
+    <p>Tap any design to open it in the builder and make it unmistakably yours.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="photo-grid" id="photo-grid" data-reveal></div>
+    <p class="muted" style="text-align:center;margin-top:1.2rem;font-size:.85rem">✨ Photos above are free stock placeholders — send us your real cake photos and we'll drop them straight in.</p>
+  </div>
+</section>
+
+<section>
+  <div class="band" data-reveal>
+    <span class="eyebrow" style="color:var(--c-gold-soft)">See something you love?</span>
+    <h2>Design yours with AI in seconds.</h2>
+    <a class="btn btn-gold" href="ai.html">✦ Try the AI Designer</a>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div><div class="brand" style="margin-bottom:10px"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></div><p class="muted" data-brand="tagline"></p></div>
+    <div><p><span class="muted">Find us</span><br/><span data-brand="city"></span></p></div>
+    <div><p><span class="muted">Say hi</span><br/><span data-brand="phone"></span><br/><span data-brand="email"></span><br/><span data-brand="instagram"></span></p></div>
+    <div><p><span class="muted">Explore</span><br/><a href="about.html">About</a><br/><a href="menu.html">Menu</a><br/><a href="contact.html">Contact</a></p></div>
+  </div>
+  <div class="wrap" style="margin-top:30px;font-size:.78rem;opacity:.7">© 2026 <span data-brand="name"></span> · Made with love in Lebanon 🇱🇧</div>
+</footer>
+
+<script type="module" src="assets/js/main.js"></script>
+<script type="module" src="assets/js/fx.js"></script>
+<script type="module">
+  import { IMAGES } from "./assets/js/config.js";
+  // real-photo portfolio (free stock placeholders, easily swapped for real photos)
+  const caps = ["Birthday","Wedding","Baby Shower","Celebration","Cupcakes","Custom","Sweet Table","Anniversary","Graduation","Eid","Kids Party","Elegant","With Love","Chocolate","Rainbow"];
+  document.getElementById("photo-grid").innerHTML = (IMAGES.gallery || []).map((src, i) =>
+    `<a class="photo-card" href="ai.html"><img loading="lazy" src="${src}" alt="${caps[i % caps.length]} cake by The Candy Bunch"/><span class="cap">${caps[i % caps.length]}</span></a>`).join("");
+</script>
+</body>
+</html>

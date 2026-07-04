@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{{brand}} — Custom Cakes, Cupcakes &amp; Sweet Tables</title>
+<meta name="description" content="The Candy Bunch — handmade custom cakes, cupcakes and sweet tables in Lebanon. Dream up your cake and design it in 3D, live: any shape, colour, flavour and topping."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&family=Pacifico&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  /* ---- home-page candy flourishes (page-specific) ---- */
+  .eyebrow.chip{display:inline-flex;align-items:center;gap:.5em;background:var(--c-white);
+    border:1.5px solid var(--c-line);border-radius:999px;padding:.5em 1em;color:var(--c-ink);
+    box-shadow:0 6px 20px rgba(255,63,147,.1)}
+  .hero h1 em{color:var(--c-gold);font-style:normal}
+  .sprinkles{display:flex;gap:.5rem;justify-content:center;margin:.4rem 0 0}
+  .sprinkles i{width:22px;height:6px;border-radius:6px;display:inline-block;transform:rotate(var(--r,20deg))}
+  /* what-we-make cards */
+  .treats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
+  @media(max-width:900px){.treats{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.treats{grid-template-columns:1fr}}
+  .treat{background:var(--c-white);border:1.5px solid var(--c-line);border-radius:22px;padding:1.6rem 1.3rem;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;position:relative;overflow:hidden}
+  .treat:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(255,63,147,.16)}
+  .treat::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--tc,var(--c-gold))}
+  .treat .emoji{font-size:2.2rem;display:block;margin-bottom:.5rem}
+  .treat h3{font-family:var(--font-display);font-size:1.15rem;margin:.1em 0 .35em;color:var(--c-ink)}
+  .treat p{font-size:.92rem;color:var(--c-ink-soft);margin:0;line-height:1.55}
+  .feature .ic{font-size:1.8rem}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <a class="brand" href="index.html">
+    <span class="monogram" data-logo>C</span>
+    <b data-brand="name">Candy Bunch</b>
+  </a>
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="menu.html">Menu</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact</a>
+    <a class="btn btn-gold nav-cta" href="ai.html">Design with AI</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="candy-float" aria-hidden="true">
+    <span style="--x:5%;--y:22%;--d:0s">🍭</span>
+    <span style="--x:90%;--y:14%;--d:-2s">🧁</span>
+    <span style="--x:11%;--y:68%;--d:-4s">🍬</span>
+    <span style="--x:85%;--y:70%;--d:-1s">🍩</span>
+    <span style="--x:50%;--y:6%;--d:-3s">⭐</span>
+    <span style="--x:70%;--y:30%;--d:-2.5s">🌈</span>
+    <span style="--x:22%;--y:40%;--d:-1.5s">🍪</span>
+  </div>
+  <div class="hero-inner" data-reveal>
+    <span class="eyebrow chip">🧁 Handmade in Lebanon · <span data-brand="name">The Candy Bunch</span></span>
+    <h1>Cakes as fun and<br/><em>colourful</em> as your celebration.</h1>
+    <p>Custom cakes, cupcakes and sweet tables — baked fresh with a whole lot of love. Dream it up and design your very own cake in 3D, live.</p>
+    <div class="hero-cta">
+      <a class="btn btn-gold" href="ai.html">Design with AI 🎂</a>
+      <a class="btn btn-ghost" href="#treats">See our sweets</a>
+    </div>
+    <div class="sprinkles" aria-hidden="true">
+      <i style="background:var(--c-gold);--r:18deg"></i>
+      <i style="background:var(--c-sky);--r:-24deg"></i>
+      <i style="background:var(--c-sun);--r:30deg"></i>
+      <i style="background:var(--c-mint);--r:-12deg"></i>
+      <i style="background:var(--c-grape);--r:22deg"></i>
+    </div>
+  </div>
+  <div class="hero-photos" aria-hidden="true">
+    <figure class="a"><img data-hero alt="Cake by The Candy Bunch"/></figure>
+    <figure class="b"><img data-hero alt="Cupcakes by The Candy Bunch"/></figure>
+    <figure class="c"><img data-hero alt="Sweet treats by The Candy Bunch"/></figure>
+  </div>
+  <div class="scroll-hint">Scroll<span></span></div>
+</section>
+
+<!-- SWEET MARQUEE -->
+<div class="sweet-marquee" aria-hidden="true">
+  <div class="track">
+    <span>🎂 Custom Cakes</span><span>🧁 Cupcakes</span><span>🍬 Sweet Tables</span><span>🍩 Handmade Daily</span><span>🌈 Any Colour</span><span>⭐ Made With Love</span>
+    <span>🎂 Custom Cakes</span><span>🧁 Cupcakes</span><span>🍬 Sweet Tables</span><span>🍩 Handmade Daily</span><span>🌈 Any Colour</span><span>⭐ Made With Love</span>
+  </div>
+</div>
+
+<!-- WHAT WE MAKE -->
+<section id="treats">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">A little bit of everything sweet</span>
+      <h2>What we make.</h2>
+      <p>From show-stopping cakes to tables piled high with treats — if it's sweet, we've got you.</p>
+    </div>
+    <div class="treats">
+      <article class="treat" data-reveal style="--tc:var(--c-gold)"><div class="photo"><img loading="lazy" data-img="cakes" alt="Custom cakes"/></div><div class="body"><span class="emoji">🎂</span><h3>Custom Cakes</h3><p>Any shape, any colour, any flavour. Birthdays, weddings, or "just because."</p></div></article>
+      <article class="treat" data-reveal style="--tc:var(--c-sky)"><div class="photo"><img loading="lazy" data-img="cupcakes" alt="Cupcakes"/></div><div class="body"><span class="emoji">🧁</span><h3>Cupcakes &amp; Treats</h3><p>Batches of happiness, topped with swirls, sprinkles and endless colour.</p></div></article>
+      <article class="treat" data-reveal style="--tc:var(--c-grape)"><div class="photo"><img loading="lazy" data-img="tables" alt="Sweet tables"/></div><div class="body"><span class="emoji">🍬</span><h3>Sweet Tables</h3><p>Full candy &amp; dessert spreads that make every party unforgettable.</p></div></article>
+      <article class="treat" data-reveal style="--tc:var(--c-mint)"><div class="photo"><img loading="lazy" data-img="occasion" alt="Cakes for every occasion"/></div><div class="body"><span class="emoji">🎉</span><h3>Every Occasion</h3><p>Birthdays, weddings, communions, baptisms, baby showers, Eid, graduations — every celebration.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why" class="sec-mint sec-round">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Why you'll love it</span>
+      <h2>Design your cake, live.</h2>
+      <p>No confusing quote forms. Just pick, play, and watch it come together in real time.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature" data-reveal><div class="ic">✨</div><h3>Design it live</h3><p>Watch your cake come to life in 3D as you choose shapes, colours, flavours and toppings.</p></article>
+      <article class="feature" data-reveal><div class="ic">💛</div><h3>Made for your moment</h3><p>Tell us the vibe — playful, elegant, over-the-top — and we'll make it unmistakably yours.</p></article>
+      <article class="feature" data-reveal><div class="ic">🍰</div><h3>Freshly handmade</h3><p>Baked to order by Talar and the team. Real ingredients, real love, plenty of sprinkles.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- AI DESIGNER TEASER -->
+<section id="how" class="sec-sky sec-round">
+  <div class="wrap split">
+    <div class="img-frame" data-reveal><img id="teaser-photo" alt="A Candy Bunch cake concept"/></div>
+    <div data-reveal>
+      <span class="eyebrow">✦ AI Cake Designer</span>
+      <h2>Describe your dream cake — our AI designs it.</h2>
+      <p class="muted">Tell us your idea in one sentence and watch a professional, photorealistic concept appear in seconds. Love it? Order it, and we hand‑make it for real.</p>
+      <ul>
+        <li>Any theme — characters, sports, florals, luxury… anything</li>
+        <li>Beautiful, realistic concepts in seconds</li>
+        <li>Pick a vibe — signature, luxury, fun, rustic or minimal</li>
+        <li>Order it in one tap</li>
+      </ul>
+      <a class="btn btn-gold" href="ai.html">Try the AI Designer →</a>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" class="sec-sun sec-round">
+  <div class="wrap">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Need a little inspiration?</span>
+      <h2>A taste of our cakes.</h2>
+      <p>Browse a few favourites — then design your own with our AI Designer.</p>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="sec-pink sec-round">
+  <div class="wrap">
+    <div class="section-head" data-reveal><span class="eyebrow">From idea to celebration</span><h2>Four sweet steps.</h2></div>
+    <div class="steps">
+      <div class="step" data-reveal><div class="n"></div><h3>Design it</h3><p>Describe your dream cake to our AI Designer.</p></div>
+      <div class="step" data-reveal><div class="n"></div><h3>Order it</h3><p>Send us your concept and we'll confirm the details.</p></div>
+      <div class="step" data-reveal><div class="n"></div><h3>We bake it</h3><p>Talar &amp; the team make it fresh, by hand.</p></div>
+      <div class="step" data-reveal><div class="n"></div><h3>Celebrate 🎉</h3><p>Pick it up or have it delivered to the party.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section>
+  <div class="band" data-reveal>
+    <span class="eyebrow" style="color:var(--c-gold-soft)">Let's make something sweet</span>
+    <h2>Your dream cake is one click away.</h2>
+    <p>Designing it is half the fun — we promise. 🍭</p>
+    <a class="btn btn-gold" href="ai.html">Design with AI</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <div class="brand" style="margin-bottom:10px"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></div>
+      <p class="muted" data-brand="tagline">Custom cakes, made with love.</p>
+    </div>
+    <div>
+      <p><span class="muted">Find us</span><br/><span data-brand="city">Lebanon</span></p>
+    </div>
+    <div>
+      <p><span class="muted">Say hi</span><br/><span data-brand="phone"></span><br/><span data-brand="email"></span><br/><span data-brand="instagram"></span></p>
+    </div>
+    <div>
+      <p><span class="muted">Explore</span><br/><a href="ai.html">Design with AI</a><br/><a href="#gallery">Gallery</a><br/><a href="admin.html">Owner dashboard</a></p>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:30px;font-size:.78rem;opacity:.7">© 2026 <span data-brand="name"></span> · Made with love in Lebanon 🇱🇧</div>
+</footer>
+
+<script type="module" src="assets/js/main.js"></script>
+<script type="module" src="assets/js/fx.js"></script>
+<script type="module">
+  import { IMAGES } from "./assets/js/config.js";
+  // fill the "what we make" cards with real photos (swap for your own in config.js)
+  const tmap = { cakes: IMAGES.treats.cakes, cupcakes: IMAGES.treats.cupcakes, tables: IMAGES.treats.tables, occasion: IMAGES.treats.occasion };
+  document.querySelectorAll("[data-img]").forEach((el) => { const s = tmap[el.dataset.img]; if (s) el.src = s; });
+
+  // AI designer teaser photo
+  const tp = document.getElementById("teaser-photo"); if (tp) tp.src = IMAGES.gallery[2] || IMAGES.about;
+
+  // hero photo cluster — real cake photos, gently floating (no spinning)
+  const heroPics = [IMAGES.gallery[0], IMAGES.gallery[9], IMAGES.gallery[6]];
+  document.querySelectorAll("[data-hero]").forEach((img, i) => { img.src = heroPics[i] || IMAGES.hero; });
+</script>
+</body>
+</html>

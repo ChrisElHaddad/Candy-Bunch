@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Contact — {{brand}}</title>
+<meta name="description" content="Get in touch with The Candy Bunch — order a custom cake, ask a question, or plan a sweet table. Location, hours, delivery info and FAQ."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&family=Pacifico&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
+</head>
+<body>
+
+<header class="nav scrolled">
+  <a class="brand" href="index.html"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></a>
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="menu.html">Menu</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="contact.html">Contact</a>
+    <a class="btn btn-gold nav-cta" href="ai.html">Design with AI</a>
+  </nav>
+</header>
+
+<section class="subhero">
+  <div class="wrap" data-reveal>
+    <span class="eyebrow chip" style="display:inline-flex;gap:.5em;background:#fff;border:1.5px solid var(--c-line);border-radius:999px;padding:.5em 1em">💌 Let's talk cake</span>
+    <h1>Get in <em>touch</em>.</h1>
+    <p>Ready to order, or just have a sweet idea? Tell us about it — we reply fast and we love a challenge.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap contact-grid">
+    <div class="card-soft" data-reveal>
+      <h2 style="margin-top:0">Tell us about your cake</h2>
+      <p class="muted">Fill this in and we'll get back to you with availability and a quote. Designed one with our AI? Order it and it lands here automatically!</p>
+      <form id="cform">
+        <div class="field-row">
+          <div class="field"><label for="name">Your name</label><input id="name" name="name" required placeholder="Jane"/></div>
+          <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" placeholder="+961 …"/></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required placeholder="you@email.com"/></div>
+          <div class="field"><label for="date">Event date</label><input id="date" name="date" type="date"/></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="occasion">Occasion</label>
+            <select id="occasion" name="occasion">
+              <option>Birthday</option><option>Wedding</option><option>Engagement</option>
+              <option>Holy Communion</option><option>Baptism / Christening</option>
+              <option>Baby shower</option><option>Gender reveal</option>
+              <option>Graduation</option><option>Eid</option><option>Anniversary</option>
+              <option>Corporate</option><option>Sweet table</option><option>Other</option>
+            </select></div>
+          <div class="field"><label for="guests">Approx. servings</label><input id="guests" name="guests" type="number" min="1" placeholder="e.g. 20"/></div>
+        </div>
+        <div class="field"><label for="message">Your idea</label><textarea id="message" name="message" rows="4" placeholder="Colours, theme, flavours, inspiration… or paste your AI concept link!"></textarea></div>
+        <button class="btn btn-gold" type="submit" style="width:100%;justify-content:center">Send enquiry 🍰</button>
+        <p id="cform-note" class="muted" style="margin:.9em 0 0;text-align:center"></p>
+      </form>
+    </div>
+
+    <div data-reveal>
+      <div class="card-soft" style="margin-bottom:1.2rem">
+        <h3 style="font-family:var(--font-display);margin:0 0 .6em;color:var(--c-ink)">Find us &amp; say hi</h3>
+        <ul class="info-list">
+          <li><span class="em">📍</span><span><b>Location</b><br/><span data-brand="city">Lebanon</span></span></li>
+          <li><span class="em">📞</span><span><b>Call / WhatsApp</b><br/><a data-brand="phone" id="lphone" href="#"></a></span></li>
+          <li><span class="em">✉️</span><span><b>Email</b><br/><a data-brand="email" id="lemail" href="#"></a></span></li>
+          <li><span class="em">📸</span><span><b>Instagram</b><br/><a data-brand="instagram" id="linsta" href="https://instagram.com/thecandybunch" target="_blank" rel="noopener"></a></span></li>
+        </ul>
+      </div>
+      <div class="card-soft">
+        <h3 style="font-family:var(--font-display);margin:0 0 .6em;color:var(--c-ink)">Good to know</h3>
+        <ul class="info-list">
+          <li><span class="em">🕒</span><span><b>Hours</b><br/>Tue–Sun · 9am – 7pm</span></li>
+          <li><span class="em">🚗</span><span><b>Pickup &amp; delivery</b><br/>Pickup from the studio, or delivery across the area.</span></li>
+          <li><span class="em">📅</span><span><b>Lead time</b><br/>Please order at least 3–5 days ahead (more for big/tiered cakes).</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:linear-gradient(180deg,transparent,var(--c-cream))">
+  <div class="wrap">
+    <div class="section-head" data-reveal><span class="eyebrow">Before you ask</span><h2>Frequently asked (sweet) questions.</h2></div>
+    <div class="faq" data-reveal>
+      <details><summary>How far in advance should I order?</summary><p>For most cakes, 3–5 days is perfect. For tiered cakes, weddings and sweet tables, please give us 1–2 weeks so we can make it just right. Need something sooner? Ask — we'll do our best!</p></details>
+      <details><summary>Can you make any shape or design?</summary><p>Yes! That's our favourite part. Use our AI Designer to picture any idea in seconds, or send us a photo of your inspiration and we'll recreate the vibe by hand.</p></details>
+      <details><summary>Do you deliver?</summary><p>You can pick up from the studio, or we can deliver to your home or venue. Tell us the location when you enquire and we'll confirm delivery and timing.</p></details>
+      <details><summary>Do you cater to allergies or dietary needs?</summary><p>Let us know about any allergies or preferences (nut-free, egg-free, etc.) in your enquiry and we'll advise what we can do. Our kitchen handles nuts, dairy, gluten and eggs.</p></details>
+      <details><summary>How do I confirm my order?</summary><p>Send your enquiry (or your AI concept), we'll confirm availability and a final price, and secure the date with a deposit. Easy as cake. 🍰</p></details>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div><div class="brand" style="margin-bottom:10px"><span class="monogram" data-logo>C</span><b data-brand="name">Candy Bunch</b></div><p class="muted" data-brand="tagline"></p></div>
+    <div><p><span class="muted">Find us</span><br/><span data-brand="city"></span></p></div>
+    <div><p><span class="muted">Say hi</span><br/><span data-brand="phone"></span><br/><span data-brand="email"></span><br/><span data-brand="instagram"></span></p></div>
+    <div><p><span class="muted">Explore</span><br/><a href="about.html">About</a><br/><a href="menu.html">Menu</a><br/><a href="gallery.html">Gallery</a></p></div>
+  </div>
+  <div class="wrap" style="margin-top:30px;font-size:.78rem;opacity:.7">© 2026 <span data-brand="name"></span> · Made with love in Lebanon 🇱🇧</div>
+</footer>
+
+<script type="module" src="assets/js/main.js"></script>
+<script type="module" src="assets/js/fx.js"></script>
+<script type="module">
+  import { BRAND } from "./assets/js/config.js";
+  // make contact details clickable
+  const ph = document.getElementById("lphone"); if (ph) ph.href = "tel:" + BRAND.phone.replace(/\s/g, "");
+  const em = document.getElementById("lemail"); if (em) em.href = "mailto:" + BRAND.email;
+  // pre-fill from an AI Designer concept ("Order this cake")
+  try {
+    const ai = JSON.parse(localStorage.getItem("cb_ai_order") || "null");
+    if (ai && ai.desc) {
+      const msg = document.getElementById("message");
+      if (msg) msg.value = `I'd love this cake — designed with your AI Cake Designer:\n\n“${ai.desc}”` + (ai.img ? `\n\nMy AI concept image: ${ai.img}` : "");
+      localStorage.removeItem("cb_ai_order");
+      const note = document.getElementById("cform-note");
+      if (note) note.textContent = "✨ Your AI concept is added below — just add your details and send.";
+      document.getElementById("cform")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  } catch {}
+  // form → opens the visitor's email app with a pre-filled enquiry (no backend needed)
+  const form = document.getElementById("cform");
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form).entries());
+    const body = `Name: ${d.name}\nPhone: ${d.phone||"-"}\nEmail: ${d.email}\nOccasion: ${d.occasion}\nEvent date: ${d.date||"-"}\nServings: ${d.guests||"-"}\n\n${d.message||""}`;
+    const url = `mailto:${BRAND.email}?subject=${encodeURIComponent("Cake enquiry — " + d.name)}&body=${encodeURIComponent(body)}`;
+    window.location.href = url;
+    document.getElementById("cform-note").textContent = "Opening your email app… if nothing happens, email us at " + BRAND.email;
+  });
+</script>
+</body>
+</html>
